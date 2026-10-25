@@ -72,6 +72,22 @@ pm2 save
 4. `npm run build` + `npm run build:server`
 5. `pm2 startOrReload ecosystem.config.cjs`
 
+## Reverse proxy (Caddy)
+
+Production sits behind **Caddy** (not nginx). Site snippet:
+
+[`deploy/caddy/pages.gabrieldahan.me.caddy`](deploy/caddy/pages.gabrieldahan.me.caddy)
+
+On the VPS (multi-site setup — main `Caddyfile` unchanged if it already `import`s a sites dir):
+
+```bash
+sudo cp deploy/caddy/pages.gabrieldahan.me.caddy /etc/caddy/sites/
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
+App process must listen on **`:3002`** (`SERVER_PORT=3002` in `.env.server` + `pm2 restart pages`).
+
 ## Resume sync (my-resume → VPS)
 
 When resumes change in [my-resume](https://github.com/gabriel-dahan/my-resume), a workflow can SCP the PDFs onto the VPS (`public/files/` and `dist/files/`) without a full site rebuild.

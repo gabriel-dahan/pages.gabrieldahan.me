@@ -1,0 +1,21 @@
+# Drop-in site config for multi-site Caddy.
+# Place next to your other site files (do not replace the main Caddyfile).
+# Ensure the main Caddyfile already imports this directory, e.g.:
+#   import /etc/caddy/sites/*.caddy
+#
+# Equivalent of the previous nginx server block for pages.gabrieldahan.me
+# (TLS + reverse_proxy → pm2 on :3002, upload limit 150MB).
+
+pages.gabrieldahan.me {
+	tls /etc/ssl/cert-gabrieldahan.me.pem /etc/ssl/cert-gabrieldahan.me-pvkey.pem
+
+	request_body {
+		max_size 150MB
+	}
+
+	reverse_proxy localhost:3002 {
+		header_up Host {host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
