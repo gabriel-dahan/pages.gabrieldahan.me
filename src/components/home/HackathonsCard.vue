@@ -1,6 +1,6 @@
 <script setup lang="ts">
-const attended = 1
-const won = 0
+const attended = 3
+const podiums = 1
 </script>
 
 <template>
@@ -12,12 +12,12 @@ const won = 0
         <span class="term-bright text-2xl tabular-nums font-semibold">{{ attended }}</span>
       </p>
       <p class="flex items-baseline justify-between gap-3">
-        <span class="term-dim">won</span>
-        <span class="term-bright text-2xl tabular-nums font-semibold">{{ won }}</span>
+        <span class="term-dim">podiums</span>
+        <span class="term-bright text-2xl tabular-nums font-semibold">{{ podiums }}</span>
       </p>
     </div>
     <p class="term-muted text-xs mt-auto pt-3">
-      still grinding<span class="cursor-blink" aria-hidden="true" />
+      2nd place @ Night Shift · still grinding<span class="cursor-blink" aria-hidden="true" />
     </p>
   </section>
 </template>

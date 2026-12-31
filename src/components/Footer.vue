@@ -5,7 +5,7 @@ import { useTerminalTheme, type TerminalTheme } from '../composables/useTerminal
 const currentYear = new Date().getFullYear();
 
 const githubLink = 'https://github.com/gabriel-dahan';
-const linkedinLink = 'https://www.linkedin.com/in/gabriel-dahan-964b59371/en/';
+const linkedinLink = 'https://www.linkedin.com/in/gabriel-dahan/';
 
 const { theme, setTheme } = useTerminalTheme();
 
@@ -26,6 +26,7 @@ function selectTheme(value: TerminalTheme) {
                 <span class="term-dim text-xs tracking-wider">// LINKS</span>
                 <RouterLink class="term-link" to="/contact">./contact</RouterLink>
                 <RouterLink class="term-link" to="/projects">./projects</RouterLink>
+                <RouterLink class="term-link" to="/experience">./experience</RouterLink>
                 <RouterLink class="term-link" to="/resume">./resume</RouterLink>
             </nav>
 

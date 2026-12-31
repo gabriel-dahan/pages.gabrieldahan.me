@@ -126,37 +126,38 @@ function verifyPassword(password: string, stored: string): boolean {
   }
 }
 
-const SEED_PROJECTS: Omit<ProjectRow, 'id'>[] = [
+// Single source of truth for the projects table: synced (by title) at every start.
+const PROJECTS: Omit<ProjectRow, 'id'>[] = [
   {
-    title: 'Contextify',
+    title: "Lumy",
     banner: '',
-    description: 'A way to easily share your project tree and content with LLMs using a single Markdown file !',
-    themes: JSON.stringify(['Python', 'LLMs']),
-    link: '',
-    github_link: 'https://github.com/gabriel-dahan/prompt-contextify',
+    description: "AI agent any school can install, bringing all its services into one conversation: tool-calling sub-agents, answers with cited sources (RAG), and user confirmation before every action. Built in a team of five, 2nd place at Night Shift (ENSAI × EjC). Being considered for adoption by ENSAI.",
+    themes: JSON.stringify(['Python', 'FastAPI', 'VueJS', 'Go', 'Docker', 'LLMs']),
+    link: "https://lumy.help/",
+    github_link: null,
     category: 'personal',
     sort_order: 1,
     featured: 1,
-    hackathon: 0,
+    hackathon: 1,
   },
   {
-    title: 'BloomScape',
+    title: "Studasso",
     banner: '',
-    description: '[UNDER DEV] BloomScape is a web-based, persistent multiplayer game. It features a complex closed economy where players trade flowers and use sap as a virtual currency.',
-    themes: JSON.stringify(['VueJS', 'TypeScript', 'three.js']),
-    link: '',
-    github_link: 'https://github.com/gabriel-dahan/bloomscape',
+    description: "Multi-tenant white-label SaaS for student-association governance: configurable roles, event approvals, budgets and forms.",
+    themes: JSON.stringify(['VueJS', 'TypeScript', 'Remult', 'Express', 'PostgreSQL']),
+    link: "https://studasso.fr/home",
+    github_link: null,
     category: 'personal',
     sort_order: 2,
     featured: 1,
     hackathon: 0,
   },
   {
-    title: 'COMX',
+    title: "COMX",
     banner: '',
-    description: 'A comics/manga/... reading platform with AI-driven translation (test phase - under development).',
-    themes: JSON.stringify(['VueJS', 'TypeScript']),
-    link: 'https://comx.click/',
+    description: "Full-stack platform to publish and read digital comics (manga, webtoons, BD...), with an immersive reader and a creator studio.",
+    themes: JSON.stringify(['VueJS', 'TypeScript', 'Express', 'PostgreSQL']),
+    link: "https://comx.click/",
     github_link: null,
     category: 'personal',
     sort_order: 3,
@@ -164,40 +165,100 @@ const SEED_PROJECTS: Omit<ProjectRow, 'id'>[] = [
     hackathon: 0,
   },
   {
-    title: 'VaderMap',
+    title: "VaderMap",
     banner: '',
     description: "An open-source mapping system featuring Invader's artworks.",
     themes: JSON.stringify(['Python', 'Flask']),
-    link: 'https://vadermap.gabrieldahan.me',
-    github_link: 'https://github.com/gabriel-dahan/vadermap.git',
+    link: "https://vadermap.gabrieldahan.me",
+    github_link: "https://github.com/gabriel-dahan/vadermap.git",
     category: 'personal',
     sort_order: 4,
     featured: 1,
     hackathon: 0,
   },
   {
-    title: 'Pages',
+    title: "BloomScape",
     banner: '',
-    description: 'My personal website, portfolio and blog.',
-    themes: JSON.stringify(['VueJS', 'TypeScript']),
-    link: 'https://gabrieldahan.me/',
-    github_link: 'https://github.com/gabriel-dahan/pages.gabrieldahan.me.git',
+    description: "[UNDER DEV] BloomScape is a web-based, persistent multiplayer game. It features a complex closed economy where players trade flowers and use sap as a virtual currency.",
+    themes: JSON.stringify(['VueJS', 'TypeScript', 'three.js']),
+    link: "",
+    github_link: "https://github.com/gabriel-dahan/bloomscape",
     category: 'personal',
     sort_order: 5,
+    featured: 1,
+    hackathon: 0,
+  },
+  {
+    title: "Contextify",
+    banner: '',
+    description: "A way to easily share your project tree and content with LLMs using a single Markdown file !",
+    themes: JSON.stringify(['Python', 'LLMs']),
+    link: "",
+    github_link: "https://github.com/gabriel-dahan/prompt-contextify",
+    category: 'personal',
+    sort_order: 6,
+    featured: 1,
+    hackathon: 0,
+  },
+  {
+    title: "FreeSnore",
+    banner: '',
+    description: "Privacy-first sleep and snore tracker that runs entirely on your own hardware (e.g. a Raspberry Pi): it records only above a volume threshold and serves a local dashboard. No cloud, no account.",
+    themes: JSON.stringify(['Python', 'NumPy', 'Flask', 'SQLite']),
+    link: "",
+    github_link: null,
+    category: 'personal',
+    sort_order: 7,
     featured: 0,
     hackathon: 0,
   },
   {
-    title: 'Jefe',
+    title: "Pages",
     banner: '',
-    description: 'Jefe is a cooking app for learning recipes together — cook as a team in the same kitchen, with tasks split so everyone can work independently.',
-    themes: JSON.stringify(['Cooking', 'Collaboration']),
-    link: '',
+    description: "My personal website, portfolio and blog.",
+    themes: JSON.stringify(['VueJS', 'TypeScript']),
+    link: "https://gabrieldahan.me/",
+    github_link: "https://github.com/gabriel-dahan/pages.gabrieldahan.me.git",
+    category: 'personal',
+    sort_order: 8,
+    featured: 0,
+    hackathon: 0,
+  },
+  {
+    title: "European AI Championship",
+    banner: '',
+    description: "Trustworthy ML in a team, at the Paris stage of the Meta × CISPA hackathon. Best public scores: 0.787 mIoU on image watermark localization, 0.85 on LLM equality testing, 0.470 on machine unlearning (ViT).",
+    themes: JSON.stringify(['Python', 'PyTorch', 'Computer Vision', 'LLMs']),
+    link: "",
     github_link: null,
     category: 'personal',
-    sort_order: 6,
+    sort_order: 9,
     featured: 0,
     hackathon: 1,
+  },
+  {
+    title: "Jefe",
+    banner: '',
+    description: "Gamified cooking app: take on a cooking challenge, snap your dish, earn XP and keep your streak alive with friends. Started at Build Challenge 2 (Apple × MWM × Unaite × Cmd+F).",
+    themes: JSON.stringify(['Swift', 'SwiftUI', 'Supabase']),
+    link: "https://jefe.casa",
+    github_link: null,
+    category: 'personal',
+    sort_order: 10,
+    featured: 0,
+    hackathon: 1,
+  },
+  {
+    title: "Degree Days (DJU)",
+    banner: '',
+    description: "Heating and cooling degree days anywhere in France, from Météo-France station records: a data pipeline into PostgreSQL and a REST API to query a GPS point, a department, a region or a custom zone. Second-year team project at ENSAI.",
+    themes: JSON.stringify(['Python', 'FastAPI', 'PostgreSQL', 'Open Data']),
+    link: "",
+    github_link: "https://github.com/gabriel-dahan/ensai-it-project-2a-team12",
+    category: 'academic',
+    sort_order: 1,
+    featured: 0,
+    hackathon: 0,
   },
   {
     title: 'SPORTIX',
@@ -207,7 +268,7 @@ const SEED_PROJECTS: Omit<ProjectRow, 'id'>[] = [
     link: '/files/academic_projects/data_processing_project.pdf',
     github_link: 'https://github.com/gabriel-dahan/sportix-project',
     category: 'academic',
-    sort_order: 1,
+    sort_order: 2,
     featured: 0,
     hackathon: 0,
   },
@@ -219,7 +280,7 @@ const SEED_PROJECTS: Omit<ProjectRow, 'id'>[] = [
     link: '/files/academic_projects/economics_project.pdf',
     github_link: 'https://github.com/gabriel-dahan/projet-economie-1A-ENSAI',
     category: 'academic',
-    sort_order: 2,
+    sort_order: 3,
     featured: 0,
     hackathon: 0,
   },
@@ -231,7 +292,7 @@ const SEED_PROJECTS: Omit<ProjectRow, 'id'>[] = [
     link: '/files/academic_projects/stats_project_first_year.pdf',
     github_link: 'https://github.com/gabriel-dahan/projet-statistique-1A-ENSAI',
     category: 'academic',
-    sort_order: 3,
+    sort_order: 4,
     featured: 0,
     hackathon: 0,
   },
@@ -243,24 +304,11 @@ const SEED_PROJECTS: Omit<ProjectRow, 'id'>[] = [
     link: '/files/academic_projects/tipe_presentation.pdf',
     github_link: 'https://github.com/gabriel-dahan/heightmapper',
     category: 'academic',
-    sort_order: 4,
+    sort_order: 5,
     featured: 0,
     hackathon: 0,
   },
 ]
-
-const JEFE_PROJECT: Omit<ProjectRow, 'id'> = {
-  title: 'Jefe',
-  banner: '',
-  description: 'Jefe is a cooking app for learning recipes together — cook as a team in the same kitchen, with tasks split so everyone can work independently.',
-  themes: JSON.stringify(['Cooking', 'Collaboration']),
-  link: '',
-  github_link: null,
-  category: 'personal',
-  sort_order: 6,
-  featured: 0,
-  hackathon: 1,
-}
 
 function mapProject(row: ProjectRow): Project {
   let themes: string[] = []
@@ -291,31 +339,37 @@ function ensureProjectsHackathonColumn(db: Database.Database) {
   }
 }
 
-function upsertJefeProject(db: Database.Database) {
-  const existing = db.prepare(
-    `SELECT id FROM projects WHERE title = ? COLLATE NOCASE`,
-  ).get(JEFE_PROJECT.title) as { id: number } | undefined
+function syncProjects(db: Database.Database) {
+  const find = db.prepare(`SELECT id FROM projects WHERE title = ? COLLATE NOCASE`)
+  const update = db.prepare(`
+    UPDATE projects SET
+      banner = @banner,
+      description = @description,
+      themes = @themes,
+      link = @link,
+      github_link = @github_link,
+      category = @category,
+      sort_order = @sort_order,
+      featured = @featured,
+      hackathon = @hackathon
+    WHERE id = @id
+  `)
+  const insert = db.prepare(`
+    INSERT INTO projects (title, banner, description, themes, link, github_link, category, sort_order, featured, hackathon)
+    VALUES (@title, @banner, @description, @themes, @link, @github_link, @category, @sort_order, @featured, @hackathon)
+  `)
 
-  if (existing) {
-    db.prepare(`
-      UPDATE projects SET
-        banner = @banner,
-        description = @description,
-        themes = @themes,
-        link = @link,
-        github_link = @github_link,
-        category = @category,
-        sort_order = @sort_order,
-        featured = @featured,
-        hackathon = @hackathon
-      WHERE id = @id
-    `).run({ ...JEFE_PROJECT, id: existing.id })
-  } else {
-    db.prepare(`
-      INSERT INTO projects (title, banner, description, themes, link, github_link, category, sort_order, featured, hackathon)
-      VALUES (@title, @banner, @description, @themes, @link, @github_link, @category, @sort_order, @featured, @hackathon)
-    `).run(JEFE_PROJECT)
-  }
+  db.transaction(() => {
+    for (const project of PROJECTS) {
+      const existing = find.get(project.title) as { id: number } | undefined
+      if (existing) {
+        const { title: _title, ...fields } = project
+        update.run({ ...fields, id: existing.id })
+      } else {
+        insert.run(project)
+      }
+    }
+  })()
 }
 
 export function initDb(projectRoot: string): Database.Database {
@@ -399,23 +453,7 @@ export function initDb(projectRoot: string): Database.Database {
 
   ensureProjectsHackathonColumn(db)
 
-  const count = db.prepare('SELECT COUNT(*) AS c FROM projects').get() as { c: number }
-  if (count.c === 0) {
-    const insert = db.prepare(`
-      INSERT INTO projects (title, banner, description, themes, link, github_link, category, sort_order, featured, hackathon)
-      VALUES (@title, @banner, @description, @themes, @link, @github_link, @category, @sort_order, @featured, @hackathon)
-    `)
-    const seed = db.transaction((rows: Omit<ProjectRow, 'id'>[]) => {
-      for (const row of rows) insert.run(row)
-    })
-    seed(SEED_PROJECTS)
-  }
-
-  upsertJefeProject(db)
-
-  db.prepare(
-    `UPDATE projects SET themes = ? WHERE title = ? COLLATE NOCASE`,
-  ).run(JSON.stringify(['VueJS', 'TypeScript', 'three.js']), 'BloomScape')
+  syncProjects(db)
 
   const existingGab = db.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE').get('gab')
   if (!existingGab) {
@@ -447,8 +485,7 @@ export function authenticateUser(
 export function listProjects(db: Database.Database, featuredOnly = false): Project[] {
   const sql = featuredOnly
     ? `SELECT * FROM projects WHERE featured = 1
-       ORDER BY CASE WHEN hackathon = 1 THEN 1 WHEN category = 'personal' THEN 0 ELSE 2 END,
-                sort_order ASC, id ASC`
+       ORDER BY sort_order ASC, id ASC`
     : `SELECT * FROM projects
        ORDER BY CASE WHEN hackathon = 1 THEN 1 WHEN category = 'personal' THEN 0 ELSE 2 END,
                 sort_order ASC, id ASC`

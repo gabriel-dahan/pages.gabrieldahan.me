@@ -95,6 +95,8 @@ const aboutDone = () => step.value >= lines.length + 2
         <span class="term-dim">$</span>
         <RouterLink to="/projects" class="term-link ml-2">cd ./projects</RouterLink>
         <span class="term-dim mx-2">|</span>
+        <RouterLink to="/experience" class="term-link">./experience</RouterLink>
+        <span class="term-dim mx-2">|</span>
         <RouterLink to="/contact" class="term-link">./contact</RouterLink>
         <span class="cursor-blink" aria-hidden="true" />
       </p>
