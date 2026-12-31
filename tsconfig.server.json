@@ -13,5 +13,5 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },
-  "include": ["src/server.ts", "src/db.ts"]
+  "include": ["src/server.ts", "src/db.ts", "src/server/**/*.ts", "src/shared/**/*.ts"]
 }

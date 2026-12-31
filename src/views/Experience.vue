@@ -1,138 +1,48 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import TimeRibbon from '../components/TimeRibbon.vue'
+import { L, period, tx } from '../lib/i18n'
+import { journey, site } from '../lib/site'
 
-const experience = [
-  {
-    period: '05/2026 – 08/2026',
-    title: 'Internship: Analytics Product Development',
-    place: 'LiveRamp, Paris',
-    details: 'Designed analytical product features and analyzed data on Google Cloud Platform (BigQuery) to unlock data value at scale.',
-  },
-]
-
-const hackathons = [
-  {
-    period: '11/2026',
-    title: 'Night Shift',
-    place: 'ENSAI × EjC, Rennes',
-    award: '2nd place',
-    details: 'Lumy, an AI agent any school can install, built in a team of five.',
-  },
-  {
-    period: '11/2026',
-    title: 'European AI Championship',
-    place: 'Meta × CISPA, Paris',
-    details: 'Trustworthy ML in a team (PyTorch, A100 GPUs): watermark localization, LLM equality testing, unlearning.',
-  },
-  {
-    period: '10/2026',
-    title: 'Build Challenge 2',
-    place: 'Apple × MWM × Unaite × Cmd+F',
-    details: 'Jefe, a gamified cooking app.',
-  },
-]
-
-const education = [
-  {
-    period: '2025 – 12/2028',
-    title: 'Engineering degree (MSc in Data Science equivalent)',
-    place: 'ENSAI, Rennes',
-    details: "Statistics and data science, accredited by the Commission des Titres d'Ingénieur (CTI). Expected in 2028.",
-  },
-  {
-    period: '2025 – 2026',
-    title: 'BSc in Mathematics',
-    place: 'University of Rennes I',
-    details: 'Specialization: mathematics and interactions (180 ECTS credits).',
-  },
-  {
-    period: '2023 – 2025',
-    title: 'Preparatory Classes for Grandes Écoles (CPGE)',
-    place: 'Lycée Charlemagne, Paris',
-    details: 'Intensive preparation in mathematics and computer science.',
-  },
-]
-
-const sections = [
-  { command: 'cat ./experience', entries: experience },
-  { command: 'ls ./hackathons', entries: hackathons },
-  { command: 'cat ./education', entries: education },
-]
-
-const skills = [
-  {
-    name: 'programming',
-    items: ['Python', 'NumPy', 'pandas', 'scikit-learn', 'Matplotlib', 'Flask', 'SQLAlchemy', 'psycopg2', 'JavaScript', 'TypeScript', 'NodeJS', 'Express', 'VueJS', 'REST APIs', 'HTML/CSS', 'OCaml', 'Git'],
-  },
-  {
-    name: 'data, cloud & dbms',
-    items: ['R', 'SQL', 'Google Cloud (GCP)', 'BigQuery', 'Cloudflare', 'Metabase', 'PostgreSQL', 'SQLite'],
-  },
-  {
-    name: 'scientific publishing',
-    items: ['LaTeX', 'Markdown', 'Quarto', 'Jupyter'],
-  },
-]
-
-const languages = [
-  { name: 'French', level: 'native' },
-  { name: 'English', level: 'C1' },
-  { name: 'Spanish', level: 'intermediate' },
-  { name: 'Japanese', level: 'beginner' },
-]
+const kinds = () => ({ work: L('Expérience', 'Work'), education: L('Formation', 'Education'), hackathon: 'Hackathon' })
 </script>
 
 <template>
-  <div class="w-full flex flex-col gap-8 term-fade-in font-mono">
-    <section v-for="section in sections" :key="section.command">
-      <h1 class="app__subtitle">
-        <span class="term-dim">$</span> {{ section.command }}
-      </h1>
-      <ol class="term-frame space-y-5">
-        <li
-          v-for="entry in section.entries"
-          :key="entry.title"
-          class="grid grid-cols-1 md:grid-cols-[11rem_1fr] gap-x-6 gap-y-1"
-        >
-          <p class="term-dim text-sm md:pt-0.5">{{ entry.period }}</p>
-          <div class="min-w-0">
-            <h2 class="font-semibold term-bright">
-              {{ entry.title }}
-              <span v-if="'award' in entry" class="term-tag">[{{ entry.award }}]</span>
-            </h2>
-            <p class="term-dim text-sm">{{ entry.place }}</p>
-            <p class="text-sm leading-relaxed mt-1">{{ entry.details }}</p>
-          </div>
-        </li>
-      </ol>
+  <div class="wrap page">
+    <h1 class="big">{{ L('Parcours', 'Background') }}</h1>
+    <div class="top">
+      <p v-if="tx(site.settings.seeking)" class="lead">{{ tx(site.settings.seeking) }}</p>
+      <RouterLink class="btn" to="/resume">{{ L('Voir le CV', 'View my resume') }}</RouterLink>
+    </div>
+    <TimeRibbon />
+    <ol>
+      <li v-for="e in journey" :key="e.id">
+        <div class="when"><b>{{ kinds()[e.kind] }}</b><span>{{ period(e.start, e.end) }}</span></div>
+        <div><h2>{{ tx(e.title) }}</h2><p class="place">{{ tx(e.place) }}</p></div>
+        <div><p>{{ tx(e.detail) }}</p><p v-if="tx(e.award)" class="award">{{ tx(e.award) }}</p></div>
+      </li>
+    </ol>
+    <section aria-labelledby="skills">
+      <h2 id="skills" class="mid">{{ L('Compétences', 'Skills') }}</h2>
+      <dl>
+        <div v-for="g in site.skills" :key="g.id"><dt>{{ tx(g.name) }}</dt><dd>{{ g.items.join(', ') }}</dd></div>
+        <div><dt>{{ L('Langues', 'Languages') }}</dt><dd><template v-for="(l, i) in site.languages" :key="l.id">{{ i ? ', ' : '' }}{{ tx(l.name) }} ({{ tx(l.level) }})</template></dd></div>
+      </dl>
     </section>
-
-    <section>
-      <h1 class="app__subtitle">
-        <span class="term-dim">$</span> ls ./skills
-      </h1>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div v-for="group in skills" :key="group.name" class="term-card" :data-title="group.name">
-          <div class="flex flex-wrap gap-1">
-            <span v-for="item in group.items" :key="item" class="term-tag">[{{ item }}]</span>
-          </div>
-        </div>
-        <div class="term-card" data-title="languages">
-          <ul class="space-y-1 text-sm">
-            <li v-for="lang in languages" :key="lang.name" class="flex justify-between gap-3">
-              <span>{{ lang.name }}</span>
-              <span class="term-dim">{{ lang.level }}</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <p class="text-sm">
-      <span class="term-dim">$</span>
-      <RouterLink to="/resume" class="term-link ml-2">open ./resume.pdf</RouterLink>
-      <span class="term-dim mx-2">|</span>
-      <RouterLink to="/projects" class="term-link">cd ./projects</RouterLink>
-    </p>
   </div>
 </template>
+
+<style scoped>
+.page { padding-block: clamp(20px, 5vh, 60px) 100px }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; margin: 28px 0 clamp(44px, 5vw, 80px) }
+li { display: grid; grid-template-columns: .8fr 1.1fr 1.3fr; gap: 8px 4vw; padding: 28px 0; border-bottom: 1px solid var(--line) }
+.when span { display: block }
+li h2 { font-size: clamp(23px, 2vw, 31px); line-height: 1.12 }
+.place { margin-top: 6px; font-weight: 500 }
+.award { margin-top: 10px; width: max-content; padding: 5px 12px; border-radius: 8px; background: #ffc94a; color: #431135; font-weight: 700 }
+section { margin-top: clamp(70px, 9vw, 140px) }
+dl { margin-top: 32px; border-top: 2px solid }
+dl div { display: grid; grid-template-columns: .8fr 2.4fr; gap: 6px 4vw; padding: 22px 0; border-bottom: 1px solid var(--line) }
+dt { font-weight: 700 }
+dd { font-size: clamp(19px, 1.7vw, 26px); line-height: 1.4; letter-spacing: -.01em }
+@media (max-width: 860px) { ol { border-top: 2px solid } li, dl div { grid-template-columns: 1fr } }
+</style>

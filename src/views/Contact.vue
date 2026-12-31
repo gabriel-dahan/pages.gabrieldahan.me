@@ -1,166 +1,114 @@
 <script setup lang="ts">
-import { reactive, computed, ref } from 'vue'
+import { computed, nextTick, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import CopyMail from '../components/CopyMail.vue'
+import { LINKS, MAIL } from '../shared/content'
+import { L } from '../lib/i18n'
+import { site } from '../lib/site'
 
-const form = reactive({
-  name: '',
-  email: '',
-  subject: '',
-  message: '',
-  consent: false,
-})
+const topics = computed(() => [
+  ['job', L('Un stage ou un emploi', 'An internship or a job')],
+  ['site', L('Un site ou une app à faire', 'A website or an app to build')],
+  ['other', L('Autre chose', 'Something else')],
+] as const)
+const wanted = String(useRoute().query.sujet ?? '')
+const form = reactive({ topic: ['job', 'site'].includes(wanted) ? wanted : '', name: '', email: '', message: '', website: '' })
+const touched = reactive<Record<string, boolean>>({})
+const state = ref<'idle' | 'busy' | 'sent' | 'failed'>('idle')
+const problem = ref('')
+const el = ref<HTMLFormElement>()
+const thanks = ref<HTMLElement>()
 
-const errors = reactive({ name: '', email: '', message: '' })
-const submitting = ref(false)
-const status = reactive({ message: '', success: false })
+const errors = computed(() => ({
+  name: form.name.trim() ? '' : L('Indiquez votre nom.', 'Enter your name.'),
+  email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim()) ? '' : L('Indiquez une adresse complète, comme prenom@exemple.fr.', 'Enter a full address, such as name@example.com.'),
+  message: form.message.trim().length >= 10 ? '' : L('Écrivez au moins une phrase.', 'Write at least one sentence.'),
+}))
+const show = (k: 'name' | 'email' | 'message') => (touched[k] ? errors.value[k] : '')
 
-const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
-
-function validate() {
-  errors.name = (form.name.trim() || form.name === '') ? '' : 'Name is required.'
-  errors.email = (emailRegex.test(form.email) || form.email === '') ? '' : 'Invalid email address.'
-  errors.message = (form.message.trim().length >= 10 || form.message === '') ? '' : 'Message must be at least 10 characters.'
-  return !errors.name && !errors.email && !errors.message && form.consent
-}
-
-const isValid = computed(() => validate())
-
-async function submitForm() {
-  if (!validate()) {
-    status.message = 'Please correct the errors before sending.'
-    status.success = false
-    return
-  }
-
-  submitting.value = true
-  status.message = ''
-
+async function send() {
+  Object.assign(touched, { name: true, email: true, message: true })
+  await nextTick()
+  const bad = el.value?.querySelector<HTMLElement>('[aria-invalid=true]')
+  if (bad) return bad.focus()
+  state.value = 'busy'
   try {
-    await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: form.name,
-        email: form.email,
-        subject: form.subject,
-        message: form.message,
-      }),
-    })
-
-    status.message = 'Message sent successfully — I\'ll get back to you soon.'
-    status.success = true
-
-    form.name = ''
-    form.email = ''
-    form.subject = ''
-    form.message = ''
-    form.consent = false
-  } catch (e) {
-    console.error(e)
-    status.message = 'Failed to send message. Please try again later.'
-    status.success = false
-  } finally {
-    submitting.value = false
+    const subject = topics.value.find(([k]) => k === form.topic)?.[1] ?? ''
+    const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, subject }) })
+    if (!r.ok) throw new Error(String(r.status))
+    state.value = 'sent'
+    await nextTick()
+    thanks.value?.focus()
+  } catch (err) {
+    state.value = 'failed'
+    problem.value = (err as Error).message === '429'
+      ? L("Vous avez déjà envoyé plusieurs messages. Réessayez dans une heure, ou passez par l'e-mail.", 'You have already sent several messages. Try again in an hour, or use email.')
+      : L("Le message n'est pas parti. Votre texte est toujours là : réessayez, ou envoyez-le par e-mail.", 'The message was not sent. Your text is still here: try again, or send it by email.')
   }
 }
+const mailto = computed(() => `mailto:${MAIL}?body=${encodeURIComponent(form.message)}`)
 </script>
 
 <template>
-  <div class="w-full term-fade-in font-mono">
-    <h1 class="app__subtitle mb-6">
-      <span class="term-dim">$</span> ./contact
-    </h1>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-      <div class="term-frame" data-title="info">
-        <p class="term-dim text-sm mb-4">
-          You can send me a message using this form or use the links in the footer.
-        </p>
-
-        <div class="space-y-3 text-sm">
-          <div>
-            <div class="term-dim">email&gt;</div>
-            <div>work@gabrieldahan.me</div>
-          </div>
-          <div>
-            <div class="term-dim">location&gt;</div>
-            <div>Rennes, France</div>
-          </div>
-        </div>
-      </div>
-
-      <form @submit.prevent="submitForm" class="term-frame" data-title="compose" novalidate>
-        <div class="grid gap-4">
-          <div>
-            <label class="term-dim text-sm block mb-1">name&gt;</label>
-            <input
-              v-model="form.name"
-              type="text"
-              placeholder="_"
-              class="term-input"
-              :class="{ 'term-error': errors.name }"
-            />
-            <p v-if="errors.name" class="term-error text-xs mt-1">{{ errors.name }}</p>
-          </div>
-
-          <div>
-            <label class="term-dim text-sm block mb-1">email&gt;</label>
-            <input
-              v-model="form.email"
-              type="email"
-              placeholder="_"
-              class="term-input"
-              :class="{ 'term-error': errors.email }"
-            />
-            <p v-if="errors.email" class="term-error text-xs mt-1">{{ errors.email }}</p>
-          </div>
-
-          <div>
-            <label class="term-dim text-sm block mb-1">subject&gt;</label>
-            <input
-              v-model="form.subject"
-              type="text"
-              placeholder="_"
-              class="term-input"
-            />
-          </div>
-
-          <div>
-            <label class="term-dim text-sm block mb-1">message&gt;</label>
-            <textarea
-              v-model="form.message"
-              rows="6"
-              placeholder="_"
-              class="term-textarea"
-              :class="{ 'term-error': errors.message }"
-            ></textarea>
-            <p v-if="errors.message" class="term-error text-xs mt-1">{{ errors.message }}</p>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <label class="flex items-start gap-2 text-xs term-dim cursor-pointer">
-              <input id="consent" type="checkbox" v-model="form.consent" class="mt-0.5 accent-[var(--term-fg)]" />
-              <span>I consent to my data being used for contact purposes.</span>
-            </label>
-
-            <button
-              :disabled="submitting || !isValid"
-              class="term-btn shrink-0"
-              type="submit"
-            >
-              <span v-if="!submitting">$ send</span>
-              <span v-else>sending<span class="cursor-blink" /></span>
-            </button>
-          </div>
-
-          <div
-            v-if="status.message"
-            :class="status.success ? '' : 'term-error'"
-            class="text-sm mt-1"
-          >
-            <span class="term-dim">{{ status.success ? 'ok:' : 'err:' }}</span> {{ status.message }}
-          </div>
-        </div>
-      </form>
+  <div class="wrap page">
+    <div class="say">
+      <h1 class="big">{{ L('Contact', 'Contact') }}</h1>
+      <CopyMail class="mail" />
+      <ul>
+        <li v-if="site.settings.bookingUrl"><a class="btn" :href="site.settings.bookingUrl" target="_blank" rel="noopener">{{ L('Prendre rendez-vous', 'Book a call') }}</a></li>
+        <li><a :href="LINKS.linkedin" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a :href="LINKS.instagram" target="_blank" rel="noopener">Instagram, @gdsolutions.web</a></li>
+        <li><a :href="LINKS.github" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
     </div>
+    <div v-if="state === 'sent'" ref="thanks" class="thanks" tabindex="-1">
+      <h2 class="mid">{{ L('Message envoyé.', 'Message sent.') }}</h2>
+      <p class="lead">{{ L('Je réponds à', 'I will reply to') }} {{ form.email }}.</p>
+    </div>
+    <form v-else ref="el" novalidate @submit.prevent="send">
+      <fieldset>
+        <legend>{{ L('C’est à propos de', 'This is about') }}</legend>
+        <label v-for="[k, name] in topics" :key="k" class="topic"><input v-model="form.topic" type="radio" name="topic" :value="k"><span>{{ name }}</span></label>
+      </fieldset>
+      <div class="field"><label for="f-name">{{ L('Nom', 'Name') }}</label>
+        <input id="f-name" v-model="form.name" autocomplete="name" maxlength="100" :aria-invalid="Boolean(show('name'))" aria-describedby="e-name" @blur="touched.name = Boolean(form.name)"><p id="e-name" class="err">{{ show('name') }}</p></div>
+      <div class="field"><label for="f-email">E-mail</label>
+        <input id="f-email" v-model="form.email" type="email" autocomplete="email" maxlength="200" :aria-invalid="Boolean(show('email'))" aria-describedby="e-email" @blur="touched.email = Boolean(form.email)"><p id="e-email" class="err">{{ show('email') }}</p></div>
+      <div class="field"><label for="f-message">Message</label>
+        <textarea id="f-message" v-model="form.message" rows="7" maxlength="6000" :aria-invalid="Boolean(show('message'))" aria-describedby="e-message" @blur="touched.message = Boolean(form.message)"></textarea><p id="e-message" class="err">{{ show('message') }}</p></div>
+      <div class="sr" aria-hidden="true"><label>Website<input v-model="form.website" tabindex="-1" autocomplete="off"></label></div>
+      <p v-if="state === 'failed'" class="problem" role="alert">{{ problem }} <a :href="mailto">{{ L("Ouvrir l'e-mail", 'Open email') }}</a></p>
+      <button class="btn" :disabled="state === 'busy'">{{ state === 'busy' ? L('Envoi en cours', 'Sending') : L('Envoyer le message', 'Send message') }}</button>
+      <p class="note">{{ L("Le message m'arrive par e-mail. Le site n'en garde pas de copie.", 'The message reaches me by email. This site keeps no copy.') }}</p>
+    </form>
   </div>
 </template>
+
+<style scoped>
+.page { display: grid; grid-template-columns: 1fr 1fr; gap: 50px 5vw; padding-block: clamp(20px, 5vh, 60px) 100px; align-items: start }
+.say { display: grid; gap: 22px }
+.big { font-size: clamp(56px, 9.5vw, 160px) }
+.mail { font-size: clamp(20px, 1.9vw, 28px); letter-spacing: -.015em }
+li a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px }
+li .btn { margin-bottom: 10px }
+form { display: grid; gap: 14px; justify-items: start }
+form > * { width: 100% }
+legend, .field label { font-weight: 600; padding: 0; margin-bottom: 8px; display: block }
+fieldset { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px }
+.topic input { position: absolute; opacity: 0 }
+.topic span { display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--line); cursor: pointer; font-weight: 500; transition: background .2s, color .2s }
+.topic span:hover { box-shadow: inset 0 0 0 2px var(--i) }
+.topic input:checked + span { background: var(--i); color: var(--c) }
+.topic input:focus-visible + span { outline: 3px solid var(--i); outline-offset: 3px }
+.field input, textarea { width: 100%; min-height: 54px; padding: 13px 16px; border: 2px solid var(--i); border-radius: 10px; background: #fff; color: #0c2a1e; font-size: 17px }
+textarea { resize: vertical; display: block }
+.field [aria-invalid=true] { border-color: #b3170c }
+.field :focus-visible { outline-offset: 2px }
+.err { min-height: 24px; margin-top: 4px; font-size: 15px; font-weight: 600; color: #a1130a }
+.problem { padding: 14px 18px; border-radius: 10px; background: #fff; color: #a1130a; font-weight: 500 }
+.btn { width: auto; min-height: 56px; padding: 0 28px }
+.note { font-size: 15px }
+.thanks { display: grid; gap: 16px; outline: none; animation: in .6s var(--ease) }
+@keyframes in { from { opacity: 0; transform: translateY(24px) } }
+@media (max-width: 860px) { .page { grid-template-columns: 1fr } }
+</style>

@@ -37,3 +37,6 @@ data/*.sqlite-*
 
 # Uploaded photography originals
 data/photography/
+
+# Images importées depuis /admin
+data/media/

@@ -2,14 +2,28 @@
 
 My website, where I feature my work and resume.
 
-Portfolio — available at <https://pages.gabrieldahan.me>
+Portfolio, available at <https://pages.gabrieldahan.me>
+
+## How it is built
+
+- **Vue 3 + Vite** for the pages, plain CSS, self-hosted fonts. The whole page takes the colour of what is on screen: two CSS variables, `--c` (background) and `--i` (ink), set by `src/lib/theme.ts`.
+- **Express + SQLite** for the content, the contact form and the live feeds. The server writes the title, description and content straight into the HTML (`src/server/page.ts`).
+- Projects, background and settings are edited in **`/admin`**. Edits go to a draft; "Publier" puts it online and keeps every published version.
+- `src/shared/seed.ts` is only used once, to fill an empty database. After that, the database is the reference: never edit the seed to change the live site.
+- French and English, following the browser; the choice is kept in a `lang` cookie.
+
+## Data
+
+`data/` is never committed: `pages.sqlite` (accounts, draft, published versions) and `media/` (images uploaded in `/admin`). Tables and files from the previous site (comments, photos, private files) are left untouched and are no longer served.
+
+`.env.server`: `SERVER_PORT`, `DEBUG` (1 in development), `MAIL_USER`, `MAIL_PASS`, `SEED_ADMIN_PASSWORD` (creates the `gab` account if it does not exist). Optional: `MAIL_HOST`, `MAIL_PORT`, `DATA_DIR`, and `INSECURE_COOKIE=1` to sign in over plain http on your own machine.
 
 ## Scripts
 
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Vite frontend (proxies `/api` to the API server) |
-| `npm run dev-server` | Express API in watch mode |
+| `npm run dev-server` | Express API |
 | `npm run build` | Build frontend → `dist/` |
 | `npm run build:server` | Build API → `dist-server/` |
 | `npm start` | Run production server (`dist-server/server.js`) |
