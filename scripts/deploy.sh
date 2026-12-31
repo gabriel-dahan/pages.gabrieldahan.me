@@ -45,4 +45,4 @@ else
 fi
 
 echo "==> Deploy complete"
-pm2 status pages || true
+pm2 status pages.gabrieldahan.me || true

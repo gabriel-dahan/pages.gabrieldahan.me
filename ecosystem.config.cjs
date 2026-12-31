@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'pages',
+      name: 'pages.gabrieldahan.me',
       cwd: __dirname,
       script: 'dist-server/server.js',
       instances: 1,
